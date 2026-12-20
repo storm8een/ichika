@@ -22,6 +22,9 @@ const copyDir = async (from: string, to: string): Promise<void> => {
   const entries: string[] = await readdir(from);
 
   for (const entry of entries) {
+    // skips node_modules while you copy template
+    if (entry === "node_modules") continue;
+
     const source: string = join(from, entry);
     const target: string = join(
       to,
