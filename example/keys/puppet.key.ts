@@ -24,8 +24,8 @@ export class puppetKey extends IchikaKey {
   protected register(): void {
     this.routes("get", "/", this.getPuppets);
     this.routes("get", "/:id", this.getPuppetById);
-    this.routes("post", "/", this.createPuppet);
-    this.routes("patch", "/:id", this.updatePuppet, [new puppetValidator()]);
+    this.routes("post", "/", this.createPuppet, [new puppetValidator()]);
+    this.routes("patch", "/:id", this.updatePuppet);
   }
 
   private getPuppets(c: IchikaContext): Response {
