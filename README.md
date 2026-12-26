@@ -14,29 +14,22 @@
 
 <hr />
 
+Ichika (“one flower” 🌸 in Japanese) is a class-based web framework for Bun. One class per resource, built-in validation, and zero third-party runtime dependencies.
 
+## Quick Start
 
-Ichika (One folwer 🌸 in Japanese) is a class-based, explicitly-typed web framework for Bun. One class per resource, validation built in, three-level middleware and zero third-party runtime dependencies.
-
-```ts
-import { Ichika } from "ichika";
-
-new Ichika().listen();
+```bash
+bun create ichika my-app && cd my-app && bun install && bun dev
 ```
-## Why Ichika
 
-Most Bun frameworks give you a function-based router and leave the structure to you. NestJS gives you structure, but through decorators, modules and a DI container. Ichika takes the structure and drops the decorators: **one class per resource, plain TypeScript, nothing to configure.**
-
-- **One class owns a resource.** A `IchikaKey` holds the prefix, routes, handlers and scoped middleware. `unlock()` mounts all of it; routes are never defined on the app.
-- **No decorators, no schema library.** Validation is a class with a `rules()` method, written once per resource. The HTTP method decides how strict it is: `POST`/`PUT` need every field, `PATCH` treats them as optional but still checks types and bounds.
-- **Explicit by design.** `override` and explicit return types are enforced, so you always know when you're replacing framework behaviour.
-
-The same endpoint, `POST /users` with a validated body:
-
-**Ichika**
+## Example
 
 ```ts
-export class userValidator extends IchikaValidator {
+import { Ichika, IchikaKey, IchikaValidator, type IchikaContext, type ValidationSchema } from "ichika";
+
+type User = { name: string; age: number };
+
+class UserValidator extends IchikaValidator {
   override rules(): ValidationSchema {
     return {
       name: { type: "string", required: true, min: 3, max: 50 },
@@ -45,13 +38,13 @@ export class userValidator extends IchikaValidator {
   }
 }
 
-export class userKey extends IchikaKey {
+class UserKey extends IchikaKey {
   constructor() {
     super("/users");
   }
 
-  protected register(): void {
-    this.routes("post", "/", this.createUser, [new userValidator()]);
+  protected override register(): void {
+    this.routes("post", "/", this.createUser, [new UserValidator()]);
   }
 
   private createUser(c: IchikaContext): Response {
@@ -59,62 +52,13 @@ export class userKey extends IchikaKey {
   }
 }
 
-new Ichika(3000).unlock(new userKey()).listen();
-```
-
-## Features
-
-- **OOP First** Everything is a class you instantiate, extend, and override. No decorators, no config objects, no magic strings. `override` is enforced, so you always know when you're replacing framework behaviour.
-
-- **Built-in Validation** One `IchikaValidator` per resource, not one per action. No Zod, no Yup, no Joi. Enforcement adapts to the method: `POST` and `PUT` require every field, `PATCH` treats them as optional while still checking types and bounds, and `immutable` fields are rejected on update.
-
-- **IchikaKey (5 in 1)** Controller, router group, module, middleware scope, and plugin in a single class. A key owns its prefix, routes, handlers, and scoped middleware; `unlock()` mounts all of it at once. Routes are never defined on the app.
-
-## Quick Start
-
-```bash
-  bun create Ichika my-app && cd my-app && bun install && bun dev
+new Ichika(3000).unlock(new UserKey()).listen();
 ```
 
 ## Documentation
 
-Full documentation: [ichikajs.vercel.app](https://ichikajs.vercel.app/)
-
-## Configuration
-
-`tsconfig.json` Ichika expects strict, explicit typing:
-
-```json
-{
-  "compilerOptions": {
-    "strict": true,
-    "noUncheckedIndexedAccess": true,
-    "noImplicitOverride": true,
-    "verbatimModuleSyntax": true,
-    "types": ["bun"]
-  }
-}
-```
-
-`noImplicitOverride` matters. Ichika relies on `override` being explicit when you extend its classes.
-
-## Attribution
-
-Ichika has **zero third-party runtime dependencies**.
-
-| | |
-|---|---|
-| [Bun](https://bun.sh) | runtime: `Bun.serve` |
-| `@ichikajs/rules` and `@ichikajs/typescript-plugin` | first-party, optional: editor error highlighting, installed separately as dev dependencies |
-| `typescript` | development only: your project's own copy, which the editor plugin runs on |
-| `@types/bun` | development only |
-
-The documentation site is built with Nuxt, Nuxt Content, Nuxt UI, and Tailwind CSS.
+[ichikajs.vercel.app](https://ichikajs.vercel.app/)
 
 ## License
 
-[MIT](LICENSE) © 2026 - present, Storm 18
-
-## Author
-
-[Storm 18](https://github.com/storm8een)
+[MIT](LICENSE) © 2026-present, [Storm 18](https://github.com/storm8een)
