@@ -37,9 +37,8 @@
   },
   "scripts": {
     "build": "rm -rf dist && bun build ./src/index.ts --outdir ./dist --target bun && bunx tsc -p tsconfig.build.json",
-    "dev": "bun run src/index.ts",
+    "dev": "bun --watch run example/app.ts",
     "test": "bun test",
-    "app": "bun run example/app.ts",
     "prepublishOnly": "bun run build"
   },
   "devDependencies": {
