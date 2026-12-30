@@ -10,7 +10,7 @@
     "typescript": "^5"
   },
   "scripts": {
-    "dev": "bun run src/index.ts"
+    "dev": "bun --watch run example/app.ts"
   },
   "type": "module",
   "dependencies": {
