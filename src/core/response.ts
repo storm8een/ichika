@@ -71,6 +71,21 @@ export class IchikaResponse {
   }
 
   /**
+   * Returns an empty 204 No Content response.
+   *
+   * @returns A native Response with status 204 and a null body.
+   *
+   * @example
+   * return c.response.noContent();
+   */
+  noContent(): Response {
+    this._status = 204;
+    return new Response(null, {
+      status: this._status,
+    });
+  }
+
+  /**
    * Returns a redirect response to the given URL.
    *
    * @param url - The URL to redirect to.
@@ -101,7 +116,7 @@ export class IchikaResponse {
    * c.response.json({ error: 'Not found' }, 404);
    * c.response.status // 404
    */
-  get status (): number {
+  get status(): number {
     return this._status;
   }
 }

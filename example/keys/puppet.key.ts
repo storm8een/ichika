@@ -5,11 +5,41 @@ import { puppetValidator } from "../validators/puppet.validator.ts";
 import type { Puppet } from "../types/puppet";
 
 const puppets: Puppet[] = [
-  { id: 1, name: "Daphne", color: "Pink", species: "Flamingo", catchphrase: "I was born ready, just late." },
-  { id: 2, name: "Diego", color: "Orange", species: "Fox", catchphrase: "Trust me, I'm a fox." },
-  { id: 3, name: "Debra", color: "Teal", species: "Owl", catchphrase: "Per my last hoot..." },
-  { id: 4, name: "Dwayne", color: "Brown", species: "Sloth", catchphrase: "I'll get to it." },
-  { id: 5, name: "Dolores", color: "Purple", species: "Dragon", catchphrase: "I'm not angry, I'm just warm." },
+  {
+    id: 1,
+    name: "Daphne",
+    color: "Pink",
+    species: "Flamingo",
+    catchphrase: "I was born ready, just late.",
+  },
+  {
+    id: 2,
+    name: "Diego",
+    color: "Orange",
+    species: "Fox",
+    catchphrase: "Trust me, I'm a fox.",
+  },
+  {
+    id: 3,
+    name: "Debra",
+    color: "Teal",
+    species: "Owl",
+    catchphrase: "Per my last hoot...",
+  },
+  {
+    id: 4,
+    name: "Dwayne",
+    color: "Brown",
+    species: "Sloth",
+    catchphrase: "I'll get to it.",
+  },
+  {
+    id: 5,
+    name: "Dolores",
+    color: "Purple",
+    species: "Dragon",
+    catchphrase: "I'm not angry, I'm just warm.",
+  },
 ];
 
 /**
@@ -26,6 +56,7 @@ export class puppetKey extends IchikaKey {
     this.routes("get", "/:id", this.getPuppetById);
     this.routes("post", "/", this.createPuppet, [new puppetValidator()]);
     this.routes("patch", "/:id", this.updatePuppet);
+    this.routes("delete", "/:id", this.deletePuppet);
   }
 
   private getPuppets(c: IchikaContext): Response {
@@ -66,7 +97,8 @@ export class puppetKey extends IchikaKey {
 
     const found: Puppet | undefined = puppets.find((p) => p.id === Number(id));
 
-    if (!found) return new IchikaException(404, "Puppet not found!").toResponse();
+    if (!found)
+      return new IchikaException(404, "Puppet not found!").toResponse();
 
     if (patch.name !== undefined) found.name = patch.name;
     if (patch.color !== undefined) found.color = patch.color;
@@ -74,6 +106,17 @@ export class puppetKey extends IchikaKey {
     if (patch.catchphrase !== undefined) found.catchphrase = patch.catchphrase;
 
     return c.response.json(found);
+  }
+
+  private deletePuppet(c: IchikaContext): Response {
+    const { id } = c.request.params;
+
+    const index: number = puppets.findIndex((p) => p.id === Number(id));
+
+    if (index === -1) throw new IchikaException(404, "Puppet not found!");
+
+    puppets.splice(index, 1);
+    return c.response.noContent();
   }
 }
 
